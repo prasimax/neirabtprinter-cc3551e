@@ -1,0 +1,20 @@
+# Build output (includes SysConfig-generated files in Debug/syscfg)
+Debug/
+Release/
+
+# CCStudio generated / per-user files (per TI's CCS user guide)
+.xdchelp
+.config/
+.launches/
+
+# Editor / language-server caches (regenerated automatically)
+.clangd
+.cache/
+
+# Workspace-level IDE state (only matters if the repo root is your workspace folder)
+.theia/
+
+# OS clutter
+Thumbs.db
+desktop.ini
+.DS_Store
