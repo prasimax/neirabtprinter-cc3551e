@@ -11,10 +11,17 @@ Release/
 .clangd
 .cache/
 
-# Workspace-level IDE state (only matters if the repo root is your workspace folder)
-.theia/
+# Workspace-level IDE state, except the shared debug configurations
+.theia/*
+!.theia/launch.json
 
 # OS clutter
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# AI tooling, local to each developer
+.ccs-temp/
+.mcp.json
+.claude/
+CLAUDE.md
