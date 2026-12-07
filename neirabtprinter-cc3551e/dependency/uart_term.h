@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018-2025, Texas Instruments Incorporated
+ * Copyright (c) 2024, Texas Instruments Incorporated
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -29,18 +29,44 @@
  * OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
  * EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-// @cliArgs --board /ti/boards/LP_EM_CC35X1 --rtos freertos
+#ifndef __UART_IF_H__
+#define __UART_IF_H__
 
-/*
- *  empty.syscfg
- */
-var Power = scripting.addModule("/ti/drivers/Power");
+//Defines
 
-/* ======== Kernel Configuration ======== */
-system.getScript("kernel_config_release.syscfg.js");
+#define UART_PRINT Report
+#define DBG_PRINT  Report
+#define ERR_PRINT(x) Report("Error [%d] at line [%d] in function [%s]  \n\r",\
+                                                                x, __LINE__, \
+                                                                 __FUNCTION__)
+#define CMD_HISTORY_LEN 15
 
-/* ======== GPIO ======== */
-var GPIO = scripting.addModule("/ti/drivers/GPIO");
-var gpio = GPIO.addInstance();
-gpio.$hardware = system.deviceData.board.components.LED0;
-gpio.$name = "CONFIG_GPIO_LED_0";
+
+/* API */
+
+void initCompletionArray(char **strings, uint8_t numStrings);
+void freeCompletionArray();
+
+void InitTerm(void);
+
+int Report(const char *pcFormat,...);
+
+#ifdef CC35XX
+#ifdef COLLECT_HEAP_DEBUG_INFO
+extern int ReportNoLock(const char *pcFormat,...);
+#endif
+#endif // CC35XX
+
+int GetCmd(char *charBuf, unsigned int maxLen, const char *linePrefix);
+
+
+void Message(const char *str);
+
+void ClearTerm();
+
+char getch(void);
+
+void putch(char ch);
+
+
+#endif // __UART_IF_H__
