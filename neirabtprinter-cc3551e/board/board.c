@@ -4,6 +4,7 @@
  */
 
 #include <ti/drivers/Board.h>
+#include <ti/drivers/GPIO.h>
 
 #include "board.h"
 #include "spi_config.h"
@@ -15,6 +16,7 @@
 int32_t Board_Init(void)
 {
     Board_init();
+    GPIO_init();
 
     if (Spi_Init() != 0)
     {

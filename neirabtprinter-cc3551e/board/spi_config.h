@@ -7,7 +7,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#define SPI_CFG_BIT_RATE    (1000000U)  // SPI clock in Hz
+#define SPI_CFG_BIT_RATE    (12000000U) // SPI clock in Hz (12 MHz is the controller maximum)
 #define SPI_CFG_DATA_SIZE   (8U)        // Frame size in bits
 
 int32_t Spi_Init(void);                                                // Open SPI0 in controller mode

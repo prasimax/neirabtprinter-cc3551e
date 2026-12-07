@@ -5,10 +5,13 @@
 	<ccsVersion value="71.1.0"/>
 	<deviceFamily value="TMS470"/>
 	<connection value="common/targetdb/connections/TIXDS110_Connection.xml"/>
+	<executableActions value=""/>
 	<createSlaveProjects value=""/>
-	<templateProperties value="id=com.ti.ccs.project.emptyProjectWithMainTemplate_ticlang"/>
+	<ignoreDefaultDeviceSettings value="true"/>
+	<ignoreDefaultCCSSettings value="true"/>
+	<templateProperties value="id=empty_LP_EM_CC35X1_freertos_ticlang.projectspec.neirabtprinter-cc3551e,launch.loadSymbolsOnly=true,buildProfile=release,isHybrid=true"/>
 	<activeTargetConfiguration value="targetConfigs/CC35X1E.ccxml"/>
 	<isTargetConfigurationManual value="false"/>
-	<origin value="project-wizard"/>
-	<filesToOpen value="main.c"/>
+	<origin value="C:\ti\simplelink_wifi_sdk_10_30_00_18\examples\rtos\LP_EM_CC35X1\drivers\empty\freertos\ticlang\empty_LP_EM_CC35X1_freertos_ticlang.projectspec"/>
+	<filesToOpen value=""/>
 </projectOptions>
