@@ -15,6 +15,7 @@
 #define WIFI_TASK_STACK_SIZE    (4096U)                  // Wi-Fi task stack size in bytes
 
 int32_t Wifi_Init(void);         // Initialize Wi-Fi in station mode
+bool    Wifi_IsStarted(void);    // True once the Wi-Fi stack (and radio core) has started
 bool    Wifi_IsConnected(void);  // True while connected to the access point
 bool    Wifi_HasIp(void);        // True while an IP address is assigned
 

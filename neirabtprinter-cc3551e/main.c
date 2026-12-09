@@ -11,6 +11,7 @@
 #include <task.h>
 
 #include "board/board.h"
+#include "bluetooth_module/bluetooth_config.h"
 #include "display/display_config.h"
 #include "display/ui_layout.h"
 #include "wifi_module/wifi_config.h"
@@ -207,7 +208,7 @@ int main(void)
         while (1) {}
     }
 
-    if ((Display_Init() != 0) || (Wifi_Init() != 0))
+    if ((Display_Init() != 0) || (Wifi_Init() != 0) || (Ble_Init() != 0))
     {
         while (1) {}
     }

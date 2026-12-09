@@ -19,6 +19,7 @@
 #define WIFI_NOTIFY_DISCONNECTED    (1UL << 1)
 
 static TaskHandle_t  wifiTaskHandle = NULL;
+static volatile bool wifiStarted    = false;
 static volatile bool wifiConnected  = false;
 static volatile bool wifiHasIp      = false;
 static void         *staNetif       = NULL;
@@ -157,6 +158,7 @@ static void Wifi_Task(void *arg)
         vTaskDelete(NULL);
         return;
     }
+    wifiStarted = true;
 
     /* 2. Start lwIP and add the station network interface with DHCP */
     rc = TCPIP_IF_init(Wifi_TcpipEventHandler, true);
@@ -231,6 +233,15 @@ int32_t Wifi_Init(void)
                       NULL, WIFI_TASK_PRIORITY, &wifiTaskHandle);
 
     return (ret == pdPASS) ? 0 : -1;
+}
+
+/**
+ * @brief   Get the Wi-Fi stack state.
+ * @return  true once Wlan_Start() has succeeded, false otherwise.
+ */
+bool Wifi_IsStarted(void)
+{
+    return wifiStarted;
 }
 
 /**
