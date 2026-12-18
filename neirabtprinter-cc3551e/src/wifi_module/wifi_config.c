@@ -17,6 +17,12 @@
 /* Event-group style notification bits for the Wi-Fi task */
 #define WIFI_NOTIFY_CONNECTED       (1UL << 0)
 #define WIFI_NOTIFY_DISCONNECTED    (1UL << 1)
+#define WIFI_NOTIFY_NEW_CREDENTIALS (1UL << 2)
+
+/* Credentials used by Wifi_Connect(); empty until set by provisioning */
+static char    wifiSsid[WIFI_SSID_MAX_LEN + 1]         = "";
+static char    wifiPassword[WIFI_PASSWORD_MAX_LEN + 1] = "";
+static uint8_t wifiSecurity                            = WLAN_SEC_TYPE_OPEN;
 
 static TaskHandle_t  wifiTaskHandle = NULL;
 static volatile bool wifiStarted    = false;
@@ -91,7 +97,7 @@ static void Wifi_EventHandler(WlanEvent_t *pWlanEvent)
     {
         case WLAN_EVENT_CONNECT:
             wifiConnected = true;
-            Report("[WIFI] Connected to %s\r\n", WIFI_AP_SSID);
+            Report("[WIFI] Connected\r\n");
             TCPIP_IF_notifyLinkChange(staNetif, E_TCPIP_LINK_UP);
             Wlan_EtherPacketRecvRegisterCallback(WLAN_ROLE_STA, Wifi_Receive);
             if (wifiTaskHandle != NULL)
@@ -124,14 +130,26 @@ static void Wifi_EventHandler(WlanEvent_t *pWlanEvent)
  */
 static int Wifi_Connect(void)
 {
-#if (WIFI_AP_SEC_TYPE == WLAN_SEC_TYPE_OPEN)
-    return Wlan_Connect((const signed char *)WIFI_AP_SSID, strlen(WIFI_AP_SSID),
-                        NULL, WLAN_SEC_TYPE_OPEN, NULL, 0, 0);
-#else
-    return Wlan_Connect((const signed char *)WIFI_AP_SSID, strlen(WIFI_AP_SSID),
-                        NULL, WIFI_AP_SEC_TYPE,
-                        WIFI_AP_PASSWORD, strlen(WIFI_AP_PASSWORD), 0);
-#endif
+    char    ssid[WIFI_SSID_MAX_LEN + 1];
+    char    password[WIFI_PASSWORD_MAX_LEN + 1];
+    uint8_t security;
+
+    taskENTER_CRITICAL();
+    memcpy(ssid, wifiSsid, sizeof(ssid));
+    memcpy(password, wifiPassword, sizeof(password));
+    security = wifiSecurity;
+    taskEXIT_CRITICAL();
+
+    Report("[WIFI] Connecting to %s...\r\n", ssid);
+
+    if (security == WLAN_SEC_TYPE_OPEN)
+    {
+        return Wlan_Connect((const signed char *)ssid, strlen(ssid),
+                            NULL, WLAN_SEC_TYPE_OPEN, NULL, 0, 0);
+    }
+
+    return Wlan_Connect((const signed char *)ssid, strlen(ssid),
+                        NULL, security, password, strlen(password), 0);
 }
 
 /**
@@ -197,9 +215,9 @@ static void Wifi_Task(void *arg)
     /* 4. Connect, and reconnect whenever the link drops */
     for (;;)
     {
-        if (!wifiConnected)
+        /* Connect only once provisioning has supplied a network */
+        if (!wifiConnected && (wifiSsid[0] != '\0'))
         {
-            Report("[WIFI] Connecting to %s...\r\n", WIFI_AP_SSID);
             rc = Wifi_Connect();
             if (rc < 0)
             {
@@ -212,6 +230,19 @@ static void Wifi_Task(void *arg)
         /* Wait for a connect/disconnect event */
         notifyBits = 0;
         xTaskNotifyWait(0, UINT32_MAX, &notifyBits, portMAX_DELAY);
+
+        /* New credentials: drop the current link and reconnect right away */
+        if (notifyBits & WIFI_NOTIFY_NEW_CREDENTIALS)
+        {
+            Wlan_Disconnect(WLAN_ROLE_STA, NULL);
+            if (wifiConnected)
+            {
+                xTaskNotifyWait(0, WIFI_NOTIFY_DISCONNECTED, &notifyBits,
+                                pdMS_TO_TICKS(WIFI_DISCONNECT_TIMEOUT_MS));
+            }
+            wifiConnected = false;
+            continue;
+        }
 
         if (notifyBits & WIFI_NOTIFY_DISCONNECTED)
         {
@@ -233,6 +264,35 @@ int32_t Wifi_Init(void)
                       NULL, WIFI_TASK_PRIORITY, &wifiTaskHandle);
 
     return (ret == pdPASS) ? 0 : -1;
+}
+
+/**
+ * @brief   Replace the current credentials and reconnect with them.
+ * @param   ssid      Network name, 1 to WIFI_SSID_MAX_LEN characters.
+ * @param   password  Network password (ignored for open networks).
+ * @param   security  WLAN_SEC_TYPE_OPEN, WLAN_SEC_TYPE_WPA_WPA2 or WLAN_SEC_TYPE_WPA3.
+ * @return  0 on success, -1 on invalid arguments or if Wi-Fi is not running.
+ */
+int32_t Wifi_SetCredentials(const char *ssid, const char *password, uint8_t security)
+{
+    if ((ssid == NULL) || (password == NULL) || (wifiTaskHandle == NULL) ||
+        (strlen(ssid) == 0U) || (strlen(ssid) > WIFI_SSID_MAX_LEN) ||
+        (strlen(password) > WIFI_PASSWORD_MAX_LEN))
+    {
+        return -1;
+    }
+
+    taskENTER_CRITICAL();
+    strcpy(wifiSsid, ssid);
+    strcpy(wifiPassword, password);
+    wifiSecurity = security;
+    taskEXIT_CRITICAL();
+
+    /* The old link is about to be dropped */
+    wifiHasIp = false;
+
+    xTaskNotify(wifiTaskHandle, WIFI_NOTIFY_NEW_CREDENTIALS, eSetBits);
+    return 0;
 }
 
 /**

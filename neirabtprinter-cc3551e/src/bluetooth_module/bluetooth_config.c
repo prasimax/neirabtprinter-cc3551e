@@ -22,6 +22,7 @@
 
 #include "wifi_module/wifi_config.h"
 #include "bluetooth_config.h"
+#include "bluetooth_provisioning.h"
 
 void ble_store_config_init(void);
 
@@ -211,6 +212,14 @@ static int32_t Ble_Start(void)
 
     ble_svc_gap_init();
     ble_svc_gatt_init();
+
+    rc = BleProv_Init();
+    if (rc != 0)
+    {
+        Report("[BLE] Provisioning service registration failed: %d\r\n", rc);
+        return -6;
+    }
+
     ble_svc_gap_device_name_set(BLE_DEVICE_NAME);
     ble_store_config_init();
 
