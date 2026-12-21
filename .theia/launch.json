@@ -7,21 +7,12 @@
             "request": "launch",
             "projectInfo": {
                 "name": "neirabtprinter-cc3551e",
-                "resourceId": "/neirabtprinter-cc3551e/__ccs_2_generatedBinaries"
-            }
-        },
-        {
-            "name": "neirabtprinter-cc3551e (1)",
-            "type": "ccs-debug",
-            "request": "launch",
-            "projectInfo": {
-                "name": "neirabtprinter-cc3551e",
                 "resourceId": "/neirabtprinter-cc3551e",
                 "loadSymbolsOnly": true
             },
             "connections": [
                 {
-                    "name": "Texas Instruments XDS110 USB Debug Probe",
+                    "name": "SEGGER J-Link Emulator",
                     "cores": [
                         {
                             "name": "APP_MCU",
